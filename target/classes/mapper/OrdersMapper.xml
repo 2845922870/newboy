@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.petfuneral.mapper.OrdersMapper">
+
+    <resultMap id="OrderListMap" type="com.petfuneral.vo.OrderListVO">
+        <id property="id" column="id"/>
+        <result property="orderNo" column="order_no"/>
+        <result property="userId" column="user_id"/>
+        <result property="username" column="username"/>
+        <result property="nickname" column="nickname"/>
+        <result property="petId" column="pet_id"/>
+        <result property="petName" column="pet_name"/>
+        <result property="totalAmount" column="total_amount"/>
+        <result property="payAmount" column="pay_amount"/>
+        <result property="discountAmount" column="discount_amount"/>
+        <result property="orderStatus" column="order_status"/>
+        <result property="payType" column="pay_type"/>
+        <result property="payTime" column="pay_time"/>
+        <result property="serviceTime" column="service_time"/>
+        <result property="serviceAddress" column="service_address"/>
+        <result property="contactName" column="contact_name"/>
+        <result property="contactPhone" column="contact_phone"/>
+        <result property="remark" column="remark"/>
+        <result property="createdAt" column="created_at"/>
+    </resultMap>
+
+    <resultMap id="OrderDetailMap" type="com.petfuneral.vo.OrderDetailVO">
+        <id property="id" column="id"/>
+        <result property="orderNo" column="order_no"/>
+        <result property="userId" column="user_id"/>
+        <result property="username" column="username"/>
+        <result property="nickname" column="nickname"/>
+        <result property="petId" column="pet_id"/>
+        <result property="petName" column="pet_name"/>
+        <result property="totalAmount" column="total_amount"/>
+        <result property="payAmount" column="pay_amount"/>
+        <result property="discountAmount" column="discount_amount"/>
+        <result property="orderStatus" column="order_status"/>
+        <result property="payType" column="pay_type"/>
+        <result property="payTime" column="pay_time"/>
+        <result property="serviceTime" column="service_time"/>
+        <result property="serviceAddress" column="service_address"/>
+        <result property="contactName" column="contact_name"/>
+        <result property="contactPhone" column="contact_phone"/>
+        <result property="remark" column="remark"/>
+        <result property="createdAt" column="created_at"/>
+        <collection property="details" ofType="com.petfuneral.vo.OrderDetailVO$OrderItemVO">
+            <id property="id" column="od_id"/>
+            <result property="serviceId" column="service_id"/>
+            <result property="serviceName" column="service_name"/>
+            <result property="servicePrice" column="service_price"/>
+            <result property="quantity" column="quantity"/>
+            <result property="subtotal" column="subtotal"/>
+        </collection>
+    </resultMap>
+
+    <select id="selectOrderPage" resultMap="OrderListMap">
+        SELECT o.id, o.order_no, o.user_id, o.pet_id, o.total_amount, o.pay_amount,
+               o.discount_amount, o.order_status, o.pay_type, o.pay_time, o.service_time,
+               o.service_address, o.contact_name, o.contact_phone, o.remark, o.created_at,
+               u.username, u.nickname, p.pet_name
+        FROM orders o
+        LEFT JOIN user u ON u.id = o.user_id AND u.deleted = 0
+        LEFT JOIN pet p ON p.id = o.pet_id AND p.deleted = 0
+        WHERE o.deleted = 0
+        <if test="orderStatus != null">
+            AND o.order_status = #{orderStatus}
+        </if>
+        <if test="keyword != null and keyword != ''">
+            AND (o.order_no LIKE CONCAT('%', #{keyword}, '%')
+                 OR o.contact_name LIKE CONCAT('%', #{keyword}, '%')
+                 OR o.contact_phone LIKE CONCAT('%', #{keyword}, '%'))
+        </if>
+        ORDER BY o.created_at DESC
+    </select>
+
+    <select id="selectMyOrders" resultMap="OrderListMap">
+        SELECT o.id, o.order_no, o.user_id, o.pet_id, o.total_amount, o.pay_amount,
+               o.discount_amount, o.order_status, o.pay_type, o.pay_time, o.service_time,
+               o.service_address, o.contact_name, o.contact_phone, o.remark, o.created_at,
+               u.username, u.nickname, p.pet_name
+        FROM orders o
+        LEFT JOIN user u ON u.id = o.user_id AND u.deleted = 0
+        LEFT JOIN pet p ON p.id = o.pet_id AND p.deleted = 0
+        WHERE o.deleted = 0 AND o.user_id = #{userId}
+        ORDER BY o.created_at DESC
+    </select>
+
+    <select id="selectOrderDetail" resultMap="OrderDetailMap">
+        SELECT o.id, o.order_no, o.user_id, o.total_amount, o.pay_amount, o.discount_amount,
+               o.order_status, o.pay_type, o.pay_time, o.service_time, o.service_address,
+               o.contact_name, o.contact_phone, o.remark, o.created_at,
+               u.username, u.nickname, p.pet_name,
+               od.id AS od_id, od.service_id, od.service_name, od.service_price,
+               od.quantity, od.subtotal
+        FROM orders o
+        LEFT JOIN user u ON u.id = o.user_id AND u.deleted = 0
+        LEFT JOIN pet p ON p.id = o.pet_id AND p.deleted = 0
+        LEFT JOIN order_detail od ON od.order_id = o.id
+        WHERE o.deleted = 0 AND o.id = #{id}
+    </select>
+
+    <select id="selectOverview" resultType="com.petfuneral.vo.StatisticsVO$Overview">
+        SELECT
+            (SELECT COUNT(*) FROM user WHERE deleted = 0) AS totalUsers,
+            (SELECT COUNT(*) FROM orders WHERE deleted = 0) AS totalOrders,
+            (SELECT IFNULL(SUM(pay_amount), 0) FROM orders WHERE deleted = 0 AND order_status IN (1,2,3)) AS totalRevenue,
+            (SELECT COUNT(*) FROM orders WHERE deleted = 0 AND DATE(created_at) = CURDATE()) AS todayOrders,
+            (SELECT COUNT(*) FROM pet WHERE deleted = 0) AS totalPets,
+            (SELECT COUNT(*) FROM memorial_hall) AS totalMemorials
+    </select>
+
+    <select id="selectOrderCountByDate" resultType="com.petfuneral.vo.StatisticsVO$DateCount">
+        SELECT DATE(created_at) AS date, COUNT(*) AS count
+        FROM orders
+        WHERE deleted = 0
+        <if test="startDate != null">
+            AND DATE(created_at) &gt;= #{startDate}
+        </if>
+        <if test="endDate != null">
+            AND DATE(created_at) &lt;= #{endDate}
+        </if>
+        GROUP BY DATE(created_at)
+        ORDER BY date ASC
+    </select>
+
+    <select id="selectRevenueByDate" resultType="com.petfuneral.vo.StatisticsVO$DateAmount">
+        SELECT DATE(pay_time) AS date, IFNULL(SUM(pay_amount), 0) AS amount
+        FROM orders
+        WHERE deleted = 0 AND order_status IN (1,2,3) AND pay_time IS NOT NULL
+        <if test="startDate != null">
+            AND DATE(pay_time) &gt;= #{startDate}
+        </if>
+        <if test="endDate != null">
+            AND DATE(pay_time) &lt;= #{endDate}
+        </if>
+        GROUP BY DATE(pay_time)
+        ORDER BY date ASC
+    </select>
+</mapper>

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.petfuneral.mapper.ServiceReviewMapper">
+
+    <resultMap id="ReviewMap" type="com.petfuneral.vo.ServiceReviewVO">
+        <id property="id" column="id"/>
+        <result property="orderId" column="order_id"/>
+        <result property="orderNo" column="order_no"/>
+        <result property="userId" column="user_id"/>
+        <result property="username" column="username"/>
+        <result property="nickname" column="nickname"/>
+        <result property="userAvatar" column="user_avatar"/>
+        <result property="rating" column="rating"/>
+        <result property="content" column="content"/>
+        <result property="images" column="images"/>
+        <result property="createdAt" column="created_at"/>
+    </resultMap>
+
+    <select id="selectReviewByOrderId" resultMap="ReviewMap">
+        SELECT r.id, r.order_id, r.user_id, r.rating, r.content, r.images, r.created_at,
+               o.order_no,
+               u.username, u.nickname, u.avatar AS user_avatar
+        FROM service_review r
+        LEFT JOIN orders o ON o.id = r.order_id
+        LEFT JOIN user u ON u.id = r.user_id AND u.deleted = 0
+        WHERE r.order_id = #{orderId}
+    </select>
+
+    <select id="selectReviewList" resultMap="ReviewMap">
+        SELECT r.id, r.order_id, r.user_id, r.rating, r.content, r.images, r.created_at,
+               o.order_no,
+               u.username, u.nickname, u.avatar AS user_avatar
+        FROM service_review r
+        LEFT JOIN orders o ON o.id = r.order_id
+        LEFT JOIN user u ON u.id = r.user_id AND u.deleted = 0
+        LEFT JOIN order_detail od ON od.order_id = r.order_id
+        WHERE 1 = 1
+        <if test="serviceId != null">
+            AND od.service_id = #{serviceId}
+        </if>
+        ORDER BY r.created_at DESC
+    </select>
+</mapper>

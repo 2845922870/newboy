@@ -1,0 +1,128 @@
+/* 全局样式 - 移动端适配 */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body {
+  height: 100%;
+  background: #f7f9fa;
+  color: #222222;
+  font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+#app {
+  min-height: 100%;
+}
+
+a {
+  text-decoration: none;
+  color: inherit;
+}
+
+ul, li {
+  list-style: none;
+}
+
+/* 用户端容器：最大宽度 480px，居中 */
+.user-container {
+  max-width: 480px;
+  margin: 0 auto;
+  min-height: 100vh;
+  background: #f7f9fa;
+  position: relative;
+  padding-bottom: 70px;
+}
+
+/* 通用卡片样式 */
+.card {
+  background: #ffffff;
+  border-radius: 20px;
+  padding: 18px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
+  margin-bottom: 16px;
+}
+
+/* 胶囊按钮 - 金黄色填充 */
+.btn-primary {
+  display: inline-block;
+  width: 100%;
+  padding: 14px 0;
+  background: #d4a028;
+  color: #ffffff;
+  border: none;
+  border-radius: 28px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 6px 14px rgba(212, 160, 40, 0.28);
+  transition: opacity 0.2s;
+}
+
+.btn-primary:active {
+  opacity: 0.85;
+}
+
+.btn-primary:disabled {
+  background: #e0c98a;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+/* 白色按钮 */
+.btn-ghost {
+  display: inline-block;
+  width: 100%;
+  padding: 13px 0;
+  background: #ffffff;
+  color: #233047;
+  border: 1px solid #ececec;
+  border-radius: 28px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+}
+
+/* 模块标题：中文主标 + 英文小标 */
+.section-title {
+  padding: 6px 16px 12px;
+}
+
+.section-title .cn {
+  font-size: 20px;
+  font-weight: 700;
+  color: #222222;
+}
+
+.section-title .en {
+  font-size: 11px;
+  color: #888888;
+  letter-spacing: 1.5px;
+  margin-top: 4px;
+  text-transform: uppercase;
+}
+
+/* 输入框样式覆盖 */
+.field-input {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid #ececec;
+  border-radius: 14px;
+  font-size: 14px;
+  background: #fafbfc;
+  color: #222222;
+  outline: none;
+  transition: border 0.2s;
+}
+
+.field-input:focus {
+  border-color: #d4a028;
+}
+
+/* NProgress 颜色 */
+#nprogress .bar {
+  background: #d4a028 !important;
+}

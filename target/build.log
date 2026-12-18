@@ -1,0 +1,21 @@
+﻿[INFO] Scanning for projects...
+[INFO] 
+[INFO] ---------------< com.petfuneral:pet-funeral-management >----------------
+[INFO] Building pet-funeral-management 1.0.0
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[WARNING] The artifact mysql:mysql-connector-java:jar:8.0.33 has been relocated to com.mysql:mysql-connector-j:jar:8.0.33: MySQL Connector/J artifacts moved to reverse-DNS compliant Maven 2+ coordinates.
+[INFO] 
+[INFO] --- resources:3.2.0:resources (default-resources) @ pet-funeral-management ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Using 'UTF-8' encoding to copy filtered properties files.
+[INFO] Copying 7 resources
+[INFO] 
+[INFO] --- compiler:3.10.1:compile (default-compile) @ pet-funeral-management ---
+[INFO] Nothing to compile - all classes are up to date
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  6.523 s
+[INFO] Finished at: 2026-09-01T18:06:12+08:00
+[INFO] ------------------------------------------------------------------------

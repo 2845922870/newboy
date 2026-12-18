@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.petfuneral.mapper.MemorialHallMapper">
+
+    <resultMap id="MemorialMap" type="com.petfuneral.vo.MemorialHallVO">
+        <id property="id" column="id"/>
+        <result property="userId" column="user_id"/>
+        <result property="username" column="username"/>
+        <result property="nickname" column="nickname"/>
+        <result property="userAvatar" column="user_avatar"/>
+        <result property="petId" column="pet_id"/>
+        <result property="petName" column="pet_name"/>
+        <result property="petPhoto" column="pet_photo"/>
+        <result property="hallName" column="hall_name"/>
+        <result property="hallType" column="hall_type"/>
+        <result property="coverImage" column="cover_image"/>
+        <result property="description" column="description"/>
+        <result property="visitCount" column="visit_count"/>
+        <result property="status" column="status"/>
+        <result property="createdAt" column="created_at"/>
+    </resultMap>
+
+    <select id="selectPublicPage" resultMap="MemorialMap">
+        SELECT m.id, m.user_id, m.pet_id, m.hall_name, m.hall_type, m.cover_image,
+               m.description, m.visit_count, m.status, m.created_at,
+               u.username, u.nickname, u.avatar AS user_avatar,
+               p.pet_name, p.photo AS pet_photo
+        FROM memorial_hall m
+        LEFT JOIN user u ON u.id = m.user_id AND u.deleted = 0
+        LEFT JOIN pet p ON p.id = m.pet_id AND p.deleted = 0
+        WHERE m.hall_type = 1 AND m.status = 1
+        <if test="keyword != null and keyword != ''">
+            AND (m.hall_name LIKE CONCAT('%', #{keyword}, '%')
+                 OR m.description LIKE CONCAT('%', #{keyword}, '%'))
+        </if>
+        ORDER BY m.visit_count DESC, m.created_at DESC
+    </select>
+
+    <select id="selectMemorialDetail" resultMap="MemorialMap">
+        SELECT m.id, m.user_id, m.pet_id, m.hall_name, m.hall_type, m.cover_image,
+               m.description, m.visit_count, m.status, m.created_at,
+               u.username, u.nickname, u.avatar AS user_avatar,
+               p.pet_name, p.photo AS pet_photo
+        FROM memorial_hall m
+        LEFT JOIN user u ON u.id = m.user_id AND u.deleted = 0
+        LEFT JOIN pet p ON p.id = m.pet_id AND p.deleted = 0
+        WHERE m.id = #{id}
+    </select>
+
+    <select id="selectMyMemorials" resultMap="MemorialMap">
+        SELECT m.id, m.user_id, m.pet_id, m.hall_name, m.hall_type, m.cover_image,
+               m.description, m.visit_count, m.status, m.created_at,
+               u.username, u.nickname, u.avatar AS user_avatar,
+               p.pet_name, p.photo AS pet_photo
+        FROM memorial_hall m
+        LEFT JOIN user u ON u.id = m.user_id AND u.deleted = 0
+        LEFT JOIN pet p ON p.id = m.pet_id AND p.deleted = 0
+        WHERE m.user_id = #{userId}
+        ORDER BY m.created_at DESC
+    </select>
+
+    <select id="selectAdminPage" resultMap="MemorialMap">
+        SELECT m.id, m.user_id, m.pet_id, m.hall_name, m.hall_type, m.cover_image,
+               m.description, m.visit_count, m.status, m.created_at,
+               u.username, u.nickname, u.avatar AS user_avatar,
+               p.pet_name, p.photo AS pet_photo
+        FROM memorial_hall m
+        LEFT JOIN user u ON u.id = m.user_id AND u.deleted = 0
+        LEFT JOIN pet p ON p.id = m.pet_id AND p.deleted = 0
+        <where>
+            <if test="status != null">
+                AND m.status = #{status}
+            </if>
+            <if test="keyword != null and keyword != ''">
+                AND (m.hall_name LIKE CONCAT('%', #{keyword}, '%')
+                     OR u.username LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+        </where>
+        ORDER BY m.created_at DESC
+    </select>
+</mapper>

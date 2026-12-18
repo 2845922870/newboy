@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.petfuneral.mapper.MemorialMessageMapper">
+
+    <resultMap id="MessageMap" type="com.petfuneral.vo.MemorialMessageVO">
+        <id property="id" column="id"/>
+        <result property="hallId" column="hall_id"/>
+        <result property="userId" column="user_id"/>
+        <result property="username" column="username"/>
+        <result property="nickname" column="nickname"/>
+        <result property="userAvatar" column="user_avatar"/>
+        <result property="message" column="message"/>
+        <result property="createdAt" column="created_at"/>
+    </resultMap>
+
+    <select id="selectMessagesByHallId" resultMap="MessageMap">
+        SELECT mm.id, mm.hall_id, mm.user_id, mm.message, mm.created_at,
+               u.username, u.nickname, u.avatar AS user_avatar
+        FROM memorial_message mm
+        LEFT JOIN user u ON u.id = mm.user_id AND u.deleted = 0
+        WHERE mm.hall_id = #{hallId}
+        ORDER BY mm.created_at ASC
+    </select>
+</mapper>
